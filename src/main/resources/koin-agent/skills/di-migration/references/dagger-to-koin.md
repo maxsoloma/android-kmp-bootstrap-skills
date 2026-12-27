@@ -43,7 +43,7 @@ Gradle convention plugins: see "Convention plugins" in `references/gradle.md`.
 | `@Inject constructor`         | `@Factory` on class (new instance per injection)        |
 | `@Singleton`                  | `@Singleton`                                            |
 | `@Reusable`                   | `@Singleton` (closest approximation)                   |
-| `@Component.Factory` / `@Component.Builder` | `startKoin { }`; each `@BindsInstance` argument → a startup value: `androidContext`, `koin.declare` + `@Provided`, or `@Property` ("Values known at startup" in `references/entry-points.md`) |
+| `@Component.Factory` / `@Component.Builder` | `startKoin { }`; each `@BindsInstance` argument → a startup value: `androidContext` or `koin.declare` + `@Provided` ("Values known at startup" in `references/entry-points.md`) |
 | `@Subcomponent.Factory` argument | A value declared into the scope when it opens ("Scope with a runtime value" in `references/scopes.md`) |
 | `MembersInjector`             | `by inject()` delegate or `get()` direct            |
 | Custom `@Qualifier`           | **Reuse as-is** — works directly with Koin Compiler |
@@ -316,10 +316,11 @@ class MyRepo(@IoDispatcher private val dispatcher: CoroutineDispatcher)
 ## Multibindings
 
 Koin has no Set / Map multibinding. One pattern for every source: each element
-is its own definition bound to `T`, with a distinct `@Named` (without it each
-element overrides the previous `T` binding — a startup warning, an error with
-`allowOverride(false)`). Consumers inject `List<T>`: every definition of `T`,
-empty when there is none.
+is its own definition bound to `T`, with a distinct `@Named`: required when
+elements share a class (function builders returning `T`), and it keeps a plain
+`get<T>()` from silently returning the last element — rule 10 in
+`references/principles.md`. Consumers inject `List<T>`: every definition of
+`T`, empty when there is none.
 
 | Source | Koin |
 |---|---|

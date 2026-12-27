@@ -18,7 +18,7 @@ navigation choices are supported. The shared modern Xcode template uses the Kotl
 | Desktop JVM | CIO | PropertiesSettings with an app-specific persisted file |
 | Browser Wasm | Js / fetch | StorageSettings / origin-local localStorage |
 
-Pins: Ktor 3.6.0, Settings 1.3.0, coroutines 1.11.0. Confirmed published Wasm
+Pins: Ktor 3.6.3, Settings 1.3.0, coroutines 1.11.0. Confirmed published Wasm
 variants are used; the generator does not infer support just from a library name.
 
 Settings stores a small non-secret counter, not SQL data or credentials. Modern

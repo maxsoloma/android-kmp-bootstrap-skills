@@ -97,7 +97,10 @@ class LauncherTest {
         app.resolve("project.yaml").writeText("product: jvm/app\n")
         for (name in listOf("kotlin", "kotlin.bat")) {
             val wrapper = app.resolve(name)
-            wrapper.writeText(InstalledSkills.repo.resolve(name).readText().replace("kotlin_cli_version=0.13.0", "kotlin_cli_version=0.0.1"))
+            val pinned = InstalledSkills.repo.resolve(name).readText()
+            val outdated = pinned.replace(Regex("kotlin_cli_version=[0-9][0-9A-Za-z.+-]*"), "kotlin_cli_version=0.0.1")
+            assertNotEquals(pinned, outdated, "No version line to replace in $name")
+            wrapper.writeText(outdated)
             wrapper.toFile().setExecutable(true)
         }
         val catalog = InstalledSkills.run(skill, listOf("catalog", "--json"), app)

@@ -48,12 +48,17 @@ Within either style:
 - **Auto-bind (Annotations)** — a `@Singleton` / `@Factory` class is bound
   automatically to every interface / abstract class it implements: no
   `binds = [...]` unless exposing a subset.
-- Both Compiler Plugin DSL interface-binding forms are valid — don't normalize one to the
-  other: `single<Impl>().bind<I>()` and `single<Impl>().withOptions { bind<I>() }`.
-- **Qualifiers** — annotations wherever a qualifier is needed: `@Named` /
-  custom `@Qualifier` on the class or the constructor parameter, in both
-  Annotations and Compiler Plugin DSL (`single<T>()` stays plain). `named("x")` is
-  classic DSL only.
+- **Interface binding (Compiler Plugin DSL)** — one interface: infix
+  `single<Impl>() bind I::class`; several: `binds arrayOf(A::class, B::class)`,
+  never a chain of `bind` (`references/koin-compiler-plugin-dsl.md`). Keep
+  `.bind<I>()` where the project already uses it; use
+  `withOptions { bind<I>() }` only to combine the binding with other options
+  (`createdAtStart()`…).
+- **Qualifiers** — distinct types first (`references/principles.md` rule 10);
+  annotations wherever a qualifier is still needed: `@Named` /
+  custom `@Qualifier` on the class, the constructor parameter or the function
+  builder, in both Annotations and Compiler Plugin DSL (`single<T>()` and
+  `single { create(::buildX) }` stay plain). `named("x")` is classic DSL only.
 
 ## 2. Compiler Plugin recommended, Koin KSP never
 
@@ -81,22 +86,44 @@ Compiler Plugin is a `di-migration`, proposed once per conversation by the
 
 ## 3. Versions
 
-**Default versions** (also the minimums — never output anything below):
+Koin and the Compiler Plugin release independently and often. Versions come
+from Maven Central at task time — not from these files, not from the MCP. This
+table is the floor (never output anything below) and the offline fallback:
 
-| Component             | Default     |
+| Component             | Minimum     |
 |-----------------------|-------------|
 | Kotlin                | `2.3.20` (K2) |
 | Koin                  | `4.2.2`     |
-| Koin Compiler Plugin  | `1.2.1`     |
+| Koin Compiler Plugin  | `1.2.3`     |
 
-**Always check the latest release before writing Gradle** — the `<release>`
-tag of:
+**When** — a new setup, a migration, or a task that is the upgrade. A project
+that already pins Koin and the plugin keeps its versions otherwise; a
+version-specific workaround below is the one reason to propose a bump.
+
+**Resolve the latest stable** — read the raw XML (`curl -s <url>`, or fetch
+the URL and check the list came back whole):
 
 - Koin BOM: `https://repo1.maven.org/maven2/io/insert-koin/koin-bom/maven-metadata.xml`
 - Compiler Plugin: `https://repo1.maven.org/maven2/io/insert-koin/koin-compiler-gradle-plugin/maven-metadata.xml`
 
-Use the latest release if it's newer than the default; use the defaults if
-Maven Central can't be reached. Say which source you used.
+Stable = three numbers only (`x.y.z`, no hyphen). Among the stable entries of
+the `<version>` list, the highest comparing each number (`4.10.0` > `4.9.0`),
+not the last in the list and never the `<release>` / `<latest>` tag — both can
+point at a pre-release. A pre-release only when the user asks for it. Maven
+Central unreachable → the minimums. Say which versions you used and where they
+came from.
+
+**Check the pair** — then fetch the Compiler Plugin's release notes,
+`https://github.com/InsertKoinIO/koin-compiler-plugin/releases/tag/<version>`:
+"Compatibility" lists the Koin and Kotlin versions it supports.
+The project's Kotlin older than the list → the newest plugin release that lists
+it. Newer than the list → the latest plugin, and say its notes don't list that
+Kotlin yet; a plugin crash at build is the signal to stop and report. GitHub
+unreachable → the pair is unverified; say so.
+
+**Version-specific workarounds** in these references name the release that
+fixed them ("below 1.2.3: …"). On that release or later, skip them; below it,
+propose the upgrade before the workaround.
 
 **Kotlin bump** — below Kotlin `2.3.20`, bumping Kotlin cascades: check that
 KSP (before 2.3.0 versioned `<kotlin>-<ksp>`, tied to one Kotlin version;
@@ -172,6 +199,10 @@ The graph is assembled explicitly.
 
 Each module keeps one style. Annotated and DSL modules load in the same
 `startKoin { }`: `modules(appModule)` then `module<AnnotatedModule>()`.
+`module<T>()` / `modules(T::class)` extend `KoinApplication`, so they work only
+inside the `startKoin { }` block — not in a `module { }`, not through a
+`KoinApplication` extension function. Neither style can include the other: a DSL module can't `includes`
+an annotated one, and `@Module(includes = [...])` can't take a DSL `val`.
 
 ## 6. Graph verification is compile-time
 
@@ -182,6 +213,19 @@ every **call site** (`get()`, `inject()`, `koinViewModel()`…). Don't write
 favor of the Compiler Plugin. Without the plugin (the user's choice, §2) there
 is no compile-time check: verify by building, then running the paths that
 resolve the definitions.
+
+**Check that the check runs** — after setup, or a change to how Koin starts,
+propose this to the user as their step (it edits their code): remove a
+definition a class needs, build, expect a `[KOIN-…]` error, restore it.
+A green build means the plugin doesn't see the modules — e.g. passed through a
+vararg (`modules(*mods)`): name the app module in `modules(...)` directly. A
+function that wraps `startKoin { modules(appModule) }` (KMP `initApp()`, §5) is
+checked normally. Until this check fails as expected, the graph isn't verified.
+
+**Multi-module DSL apps** — the full graph is checked when compiling the Gradle
+module that calls `startKoin`. Library modules have no entry point, so the
+full-graph check doesn't run when they compile — expected. That check sees another Gradle module's
+definitions only through the compile classpath (`references/gradle.md`).
 
 When the build reports a Koin compile-safety error (`[KOIN-…]`), fix what the
 report says. When it isn't enough, the Kotzilla MCP **Koin errors** workflow
@@ -226,7 +270,7 @@ target with `expect` / `actual`:
 // DSL
 expect val platformModule: Module                                     // commonMain
 actual val platformModule = module {                                  // androidMain, iosMain…
-    single<AndroidPlatform>().bind<Platform>()
+    single<AndroidPlatform>() bind Platform::class
 }
 // the common app module includes(platformModule)
 ```
@@ -251,7 +295,8 @@ the app behaves. Runtime behavior is measured, not guessed: "What Kotzilla
 owns" in `references/kotzilla.md`.
 
 **Prefer MCP output over these reference files when they disagree** — the MCP
-tracks the latest releases; references are a snapshot.
+tracks the latest releases; references are a snapshot. Versions excepted:
+Maven Central, §3.
 
 ## 10. Small changes in one step, large ones step by step
 

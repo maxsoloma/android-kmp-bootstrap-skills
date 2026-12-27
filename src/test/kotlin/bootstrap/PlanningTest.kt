@@ -30,7 +30,7 @@ class PlanningTest {
         val plan = planProject(spec("targets" to listOf("desktop", "web"), "di" to "koin", "network" to "ktor", "storage" to "settings"), out).plan!!
         val document = plan.document()
         assertEquals(listOf("desktopApp", "shared", "webApp"), document.strings("modules"))
-        assertTrue("0.13.0" in document.getValue("toolchain").toString())
+        assertTrue(toolchain.text("kotlin_toolchain") in document.getValue("toolchain").toString())
         assertTrue("./kotlin test --platform wasmJs" in document.getValue("verification").toString())
         assertFalse("gradle_wrapper" in document.getValue("toolchain").jsonObject)
     }

@@ -11,7 +11,7 @@ The launcher builds the bundled sources with the pinned Kotlin Toolchain wrapper
 The first run on a machine downloads what is missing into the shared Toolchain
 cache: the Toolchain distribution, a Java runtime for the Toolchain CLI, the
 compilation JDK, the Kotlin compiler and Maven dependencies. On an empty cache
-this measured about 40 seconds and 1.2 GB. Later runs of the same installation
+this measured about 40 seconds and 1.2 GB (observed on 0.13.0). Later runs of the same installation
 take a couple of seconds and work offline; another installation (for example, the
 Codex and Claude Code copies of the plugin) compiles its own copy once. The pinned
 Toolchain version is used even when you run the launcher inside another project. Building any generated project warms the same cache.
@@ -55,7 +55,7 @@ installation and its `installedPath`:
 codex plugin list --marketplace android-kmp-bootstrap-skills --json
 ```
 
-This checkout targets plugin version `3.5.0`; verify the installed release version
+This checkout targets plugin version `3.6.0`; verify the installed release version
 before expecting its new skill. If the skill is
 missing, open a new conversation so discovery reloads the installed plugin. For
 local plugin development, replace the GitHub source with the checkout path in
@@ -102,11 +102,24 @@ claude plugin update bootstrap-projects@android-kmp-bootstrap-skills
 claude plugin list --json
 ```
 
-Verify version `3.5.0` and the installed source/path. Start a new conversation so
+Verify version `3.6.0` and the installed source/path. Start a new conversation so
 the installed skill catalog reloads; restart the client if it retains the old
 catalog. Both `bootstrap-project` and `orchestrate-feature` should be available.
 For manual copies, replace the complete skill folder with the matching release;
 keep the previous copy for any unfinished run that requires its CLI version.
+
+### Upgrading to 3.6.0
+
+- Finish in-flight feature runs on the version that started them: a run records
+  its CLI version and another version rejects it.
+- Locks written by 3.5.0 do not match 3.6.0 and fail with `lock_mismatch`; replay
+  them with 3.5.0, or create a new recipe without the old lock.
+- Specs with `sdk.min` 23 are rejected; raise the minimum to 24 or higher.
+- Upgrade every installed copy: a 3.5.0 launcher can crash when Toolchain 0.15.0
+  runs beside it. If you keep a 3.5.0 copy to finish runs or replay locks, never run
+  it while a 3.6.0 or other Toolchain 0.15.0 command is running. Existing generated
+  apps keep their pinned Toolchain 0.13.0 and are not migrated; see
+  [verification](../skills/bootstrap-project/references/verification.md).
 
 ## Feature implementation in an existing app
 

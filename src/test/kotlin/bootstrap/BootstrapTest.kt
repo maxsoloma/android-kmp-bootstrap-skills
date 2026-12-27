@@ -29,7 +29,7 @@ class BootstrapTest {
                 val module = mapOf("android" to "androidApp", "ios" to "iosApp", "desktop" to "desktopApp", "web" to "webApp").getValue(target)
                 assertEquals(target in targets, "$module/module.yaml" in rendered.files)
             }
-            assertEquals("8e5972c57ee6cb277ea3ec48a7b5ace1f19983e5f4373f3f29752b31082d340b", sha256(rendered.files.getValue("kotlin")))
+            assertEquals("b99647a39578d20ba932cc53d19523ee0a398bb9333f0faa4906c00fb58ef136", sha256(rendered.files.getValue("kotlin")))
             assertFalse(rendered.files.keys.any { "gradle" in it.lowercase() })
             assertEquals(rendered.files.mapValues { sha256(it.value) }, renderModern(options("--targets", targets.joinToString(","))).files.mapValues { sha256(it.value) })
         }
@@ -62,9 +62,9 @@ class BootstrapTest {
         }
     }
     @Test fun customSdkAppIdAndAgentNoneArePreserved() {
-        val rendered = renderModern(options("--kind", "android", "--min-sdk", "23", "--target-sdk", "35", "--agents", "none", "--app-id", "org.other.product"))
+        val rendered = renderModern(options("--kind", "android", "--min-sdk", "24", "--target-sdk", "35", "--agents", "none", "--app-id", "org.other.product"))
         val yaml = rendered.files.getValue("androidApp/module.yaml").toString(Charsets.UTF_8)
-        assertTrue("minSdk: 23" in yaml); assertTrue("targetSdk: 35" in yaml); assertTrue("applicationId: org.other.product" in yaml)
+        assertTrue("minSdk: 24" in yaml); assertTrue("targetSdk: 35" in yaml); assertTrue("applicationId: org.other.product" in yaml)
         assertTrue("AGENTS.md" in rendered.files); assertFalse("CLAUDE.md" in rendered.files); assertFalse("shared/module.yaml" in rendered.files)
     }
     @Test fun installedSkillWorksAloneOutsideRepository() {
@@ -100,6 +100,25 @@ class BootstrapTest {
         wrapper.deleteExisting(); assertEquals(1, verify(listOf(output.toString())))
         val meta = readObject(output.resolve("bootstrap.json")); output.resolve("bootstrap.json").writeText(encode(JsonObject(meta + ("checks" to value(mapOf("desktop" to listOf(listOf("clean", "--platform", "jvm"))))))))
         assertFails { verify(listOf(output.toString())) }
+    }
+    @Test fun doctorRequiresThePinnedMinorPlatformOnlyForThePinnedCompileLevel() {
+        fun status(level: Int, platform: String): String {
+            val sdk = Files.createTempDirectory(temp, "sdk-")
+            sdk.resolve("platforms/android-$platform").createDirectories().resolve("android.jar").writeText("")
+            return inspect(listOf("android"), level, mapOf("ANDROID_HOME" to sdk.toString())).getValue("checks").jsonArray.map { it.jsonObject }.first { it.text("check") == "android-sdk" }.text("status")
+        }
+        assertEquals("PASS", status(37, "37.2"))
+        for (platform in listOf("37", "37.0")) assertEquals("SKIPPED", status(37, platform), platform)
+        for (platform in listOf("36", "36.0")) assertEquals("PASS", status(36, platform), platform)
+    }
+    /** Forward guard: verify must keep working if it ever starts reading keys that 3.5.0 projects lack. */
+    @Test fun verifyAcceptsMetadataWrittenByTheThreeFiveRelease() {
+        publish(output, renderModern(options("--targets", "desktop")).files)
+        val meta = readObject(output.resolve("bootstrap.json"))
+        val old = JsonObject(meta.getValue("toolchain").jsonObject - "compile_sdk_minor" - "min_sdk_floor")
+        output.resolve("bootstrap.json").writeText(encode(JsonObject(meta + ("generator_version" to JsonPrimitive("3.5.0")) + ("toolchain" to old))))
+        output.resolve(if (windows) "kotlin.bat" else "kotlin").writeText(if (windows) "@exit /b 0\r\n" else "#!/bin/sh\nexit 0\n")
+        assertEquals(0, verify(listOf(output.toString())))
     }
     @Test fun doctorReportsJvmAndBrowserVerificationSeparately() {
         val checks = inspect(listOf("desktop", "web"), 37).getValue("checks").jsonArray.map { it.jsonObject }

@@ -56,7 +56,7 @@ class StackRenderingTest {
             val logic = p.file("shared/src/com/example/aurora/CounterController.kt")
             assertEquals(di == "koin", "koinApplication" in logic)
             assertFalse("lifecycle" in sharedBuild)
-            assertEquals("android" in targets, "lifecycle-viewmodel-compose:2.11.0" in (p.rendered.files["androidApp/module.yaml"]?.toString(Charsets.UTF_8) ?: ""))
+            assertEquals("android" in targets, "lifecycle-viewmodel-compose:${componentPins.text("lifecycle")}" in (p.rendered.files["androidApp/module.yaml"]?.toString(Charsets.UTF_8) ?: ""))
             assertEquals("android" in targets, "androidApp/src/com/example/aurora/CounterViewModel.kt" in p.rendered.files)
             assertTrue("CounterTest.kt" in p.rendered.files.keys.joinToString())
             assertFalse(out.exists())
@@ -75,8 +75,8 @@ class StackRenderingTest {
             assertTrue("controller.increment()" in viewModel); assertTrue("override fun onCleared() = controller.close()" in viewModel)
             assertTrue("initializer { CounterViewModel(CounterController()) }" in viewModel)
             val build = p.file("$module/module.yaml")
-            assertTrue("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0" in build)
-            assertTrue("androidx.lifecycle:lifecycle-runtime-compose:2.11.0" in build)
+            assertTrue("androidx.lifecycle:lifecycle-viewmodel-compose:${componentPins.text("lifecycle")}" in build)
+            assertTrue("androidx.lifecycle:lifecycle-runtime-compose:${componentPins.text("lifecycle")}" in build)
             assertFalse("org.jetbrains.androidx.lifecycle" in build)
             assertTrue("CounterViewModelTest.kt" in p.rendered.files.keys.joinToString())
             assertEquals(nav == "navigation3", "NavDisplay" in app)
@@ -86,6 +86,18 @@ class StackRenderingTest {
                 assertTrue("routeSerializers" in app); assertTrue("backStack.size > 1" in app)
                 assertTrue("serialization:" in p.file("$module/module.yaml"))
             }
+        }
+    }
+    @Test fun androidModulesUseTheMinorSdkObjectFormAndEnabledSerialization() {
+        for (kind in listOf("android", "kmp")) {
+            val p = plan("kind" to kind, "navigation" to "navigation3")
+            val modules = if (kind == "kmp") listOf("shared", "androidApp") else listOf("androidApp")
+            for (module in modules) assertTrue("    compileSdk:\n      apiLevel: 37\n      minorApiLevel: 2\n    targetSdk: 37\n" in p.file("$module/module.yaml"), module)
+            val ui = p.file("${modules.first()}/module.yaml")
+            assertTrue("    serialization:\n      enabled: true\n      version: ${componentPins.text("serialization")}\n" in ui)
+            assertFalse("format: json" in ui)
+            assertEquals("2", p.rendered.metadata.getValue("toolchain").jsonObject.text("compile_sdk_minor"))
+            assertEquals("37", p.rendered.metadata.getValue("sdk").jsonObject.text("compile"))
         }
     }
     @Test fun baselineRecipeKeepsItsStatelessComposeCounterWithoutLifecycle() {

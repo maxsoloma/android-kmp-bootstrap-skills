@@ -72,7 +72,7 @@ fun bundle(
     println("Synced CLI sources: $skill, $orchestrator")
 }
 
-// Kotlin Toolchain 0.13.0 starts its CLI with JVM options that need Java 25.
+// Kotlin Toolchain 0.15.0 ships Java 25 classes and starts its CLI with JVM options that need Java 25.
 private const val MIN_CLI_JAVA = 25
 
 // The skill copy builds from its own directory and has no bundle command.

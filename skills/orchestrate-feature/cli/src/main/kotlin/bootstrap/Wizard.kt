@@ -113,7 +113,7 @@ class InitWizard(private val io: WizardIO, output: Path) {
     private fun sdk() {
         val old = (answers["sdk"] as? JsonObject)?.toMutableMap() ?: linkedMapOf()
         val upper = 37
-        io.say("Defaults: min 26, target/compile 37. Android compile must be 37.")
+        io.say("Defaults: min 26, target/compile 37. Minimum is $minSdkFloor; Android compile $compileSdkText.")
         for ((key, default) in listOf("min" to 26, "target" to upper, "compile" to upper)) {
             val answer = text("SDK $key", old[key]?.jsonPrimitive?.content ?: "$default") {
                 if (it.toIntOrNull() != null) null else "Enter an integer SDK level"

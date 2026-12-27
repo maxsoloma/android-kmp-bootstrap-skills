@@ -1,5 +1,28 @@
 # Changelog
 
+## 3.6.0 — 2026-12-27
+
+- **Breaking:** the lowest accepted Android minimum SDK is 24 (was 23), as Compose
+  Multiplatform 1.13.0 requires. Specs and flags with minimum 23 are rejected.
+- Update to Kotlin Toolchain 0.15.0, Kotlin 2.5.0, Compose Multiplatform and
+  Material 3 1.13.0, Activity Compose 1.13.1, serialization 1.13.0, Ktor 3.6.3,
+  Lifecycle 2.11.1, Firebase BoM 35.3.0 (Analytics 24.0.0, Messaging 26.0.3,
+  Remote Config 24.0.2) and Firebase Apple 13.3.0.
+- Generated Android modules compile against SDK 37.2. Configs, flags and
+  `bootstrap.json` `sdk` keep the integer 37; the minor is pinned in the toolchain
+  metadata, and `doctor` looks for the `android-37.2` platform.
+- Replace the deprecated `settings.kotlin.serialization.format` in generated
+  modules.
+- Update the vendored Koin agent skills to 2.0.3.
+- Move the CI artifact upload to `actions/upload-artifact` v7.
+- Avoid CLI crashes beside Toolchain 0.15.0 projects: 0.13.0 and 0.15.0 re-extract
+  each other's shared JDK, so the 3.5.0 launcher could lose its runtime mid-run.
+  This holds when everything running uses 0.15.0; mixing versions remains an
+  upstream limitation, see [upgrade notes](docs/INSTALL.md#upgrading-to-360).
+- Locks from 3.5.0 no longer match, and in-flight feature runs must finish on the
+  version that started them. See
+  [upgrade notes](docs/INSTALL.md#upgrading-to-360).
+
 ## 3.5.0 — 2026-11-05
 
 - Compose recipes with a shared controller (Koin, Navigation 3, Ktor or Settings)

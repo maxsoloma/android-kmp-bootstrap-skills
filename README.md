@@ -185,7 +185,7 @@ choices instead of silently applying their defaults.
 | Navigation | None; Navigation 3 for Compose; platform-native for SwiftUI | None |
 | Network | None or Ktor with platform-specific engines | None |
 | Storage | None or Settings-backed key-value data | None |
-| Android SDK | Configurable minimum and target; compile SDK 37 | min 26, target 37, compile 37 |
+| Android SDK | Configurable minimum (24 or higher) and target; compile SDK 37 (rendered as 37.2) | min 26, target 37, compile 37 (rendered as 37.2) |
 | iOS minimum | 15.0+; SwiftUI NavigationStack requires 16.0+ | 15.0 |
 | Agent instructions | Codex, Claude, Gemini, Copilot, Cursor or none | Codex + Claude |
 

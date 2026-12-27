@@ -29,6 +29,8 @@ object Resources {
     val paths by lazy { text("resources.index").lineSequence().filter { it.isNotEmpty() }.toList() }
 }
 val toolchain by lazy { Json.parseToJsonElement(Resources.text("toolchain.json")).jsonObject }
+val minSdkFloor get() = toolchain.text("min_sdk_floor").toInt()
+val compileSdkText get() = toolchain.text("compile_sdk").let { "$it (rendered as $it.${toolchain.text("compile_sdk_minor")})" }
 val platforms = listOf("android", "ios", "desktop", "web")
 val keywords = "as break class continue do else false for fun if in interface is null object package return super this throw true try typealias typeof val var when while import by constructor delegate dynamic field file finally get init param property receiver set setparam where actual abstract annotation companion const crossinline data enum expect external final infix inline inner internal lateinit noinline open operator out override private protected public reified sealed suspend tailrec vararg value".split(" ").toSet()
 class Arguments(args: List<String>, allowed: Set<String>, flags: Set<String> = emptySet()) {
@@ -92,8 +94,8 @@ fun parseGenerate(args: List<String>): Options {
     require("none" !in agents || agents.size == 1) { "Agent none cannot be combined" }
     val min = a.integer("min-sdk", 26); val target = a.integer("target-sdk", 37)
     val compile = a.integer("compile-sdk", 37); val ios = a.get("ios-deployment-target", "15.0")
-    require(min >= 23 && min <= target && target <= compile && compile <= 37) { "Require 23 <= min-sdk <= target-sdk <= compile-sdk <= 37" }
-    require("android" !in targets || compile == 37) { "Pinned Compose libraries require compile-sdk 37" }
+    require(min >= minSdkFloor && min <= target && target <= compile && compile <= 37) { "Require $minSdkFloor <= min-sdk <= target-sdk <= compile-sdk <= 37" }
+    require("android" !in targets || compile == 37) { "Pinned Compose libraries require compile-sdk $compileSdkText" }
     require(ios.matches(Regex("(?:1[5-9]|2[0-9])\\.\\d+"))) { "iOS deployment target must be >=15.0" }
     val output = a.path(); validateOutput(output)
     val ui = a.get("ui", defaultUi(kind)); val di = a.get("di", "manual")
@@ -161,6 +163,7 @@ Generation options:
   --agents codex,claude,gemini,copilot,cursor|none  Default: codex,claude
   --app-id ID                    Default: package
   --min-sdk 26 --target-sdk 37 --compile-sdk 37
+                                 Min $minSdkFloor+; Android compile $compileSdkText
   --ios-deployment-target 15.0
   --ui android-compose|shared-compose|swiftui  Default: determined by kind
   --di manual|koin              default manual

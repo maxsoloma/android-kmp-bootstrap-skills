@@ -26,7 +26,7 @@ class FirebaseTest {
                 "navigation" to if (ui == "swiftui") "platform-native" else "navigation3", "ios_deployment_target" to "16.0",
                 "network" to if (data) "ktor" else "none", "storage" to if (data) "settings" else "none"))
             assertFalse("com.google.firebase" in p.file("shared/module.yaml"))
-            assertTrue("firebase-messaging:26.0.1" in p.file("androidApp/module.yaml"))
+            assertTrue("firebase-messaging:${componentPins.text("firebase_messaging")}" in p.file("androidApp/module.yaml"))
             assertFalse("firebase-messaging-ktx" in p.file("androidApp/module.yaml"))
             assertTrue("FirebaseServices.initialize" in p.file("androidApp/src/com/example/app/MainActivity.kt"))
             assertTrue("FirebaseNotificationHost { App() }" in p.file("androidApp/src/com/example/app/MainActivity.kt"))

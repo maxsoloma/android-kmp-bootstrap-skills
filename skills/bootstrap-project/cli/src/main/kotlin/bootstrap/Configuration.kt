@@ -4,7 +4,7 @@ import kotlinx.serialization.json.*
 import java.nio.file.Path
 
 const val SPEC_VERSION = 2
-const val CLI_VERSION = "3.5.0"
+const val CLI_VERSION = "3.6.0"
 val agentChoices = listOf("codex", "claude", "gemini", "copilot", "cursor", "none")
 
 data class Issue(val field: String, val code: String, val message: String) {
@@ -70,8 +70,8 @@ fun resolveSpec(input: JsonObject, output: Path): Resolution {
     val min = integer(sdk, "min", 26, "sdk."); val target = integer(sdk, "target", 37, "sdk."); val compile = integer(sdk, "compile", 37, "sdk.")
     val ios = string("ios_deployment_target", "15.0")!!
     issues += stackIssues(kind, targets, ui, di, navigation, ios)
-    if (min < 23 || min > target || target > compile || compile > 37) issue("sdk", "incompatible", "Require 23 <= min <= target <= compile <= 37")
-    if ("android" in targets && compile != 37) issue("sdk.compile", "incompatible", "Pinned Compose libraries require compile SDK 37")
+    if (min < minSdkFloor || min > target || target > compile || compile > 37) issue("sdk", "incompatible", "Require $minSdkFloor <= min <= target <= compile <= 37")
+    if ("android" in targets && compile != 37) issue("sdk.compile", "incompatible", "Pinned Compose libraries require compile SDK $compileSdkText")
     val appId = string("app_id", pkg)
     val firebase = resolveFirebase(input["firebase"], targets, appId ?: "", issues)
     if (issues.isNotEmpty()) return Resolution(null, null, issues)
@@ -103,7 +103,7 @@ fun catalogDocument(): JsonObject = value(mapOf(
         "ui" to "android-compose for android; shared-compose (default) or swiftui for kmp",
         "di" to "manual (default) or koin", "navigation" to "none (default), navigation3 for Compose, platform-native for SwiftUI (iOS 16+)",
         "network" to "none (default) or ktor", "storage" to "none (default) or settings", "network_url" to "Ktor-only HTTPS URL, no userinfo/fragment; defaults to demo endpoint",
-        "agents" to "array; codex,claude by default; none alone", "sdk" to "object {min,target,compile}; defaults 26/37/37; Android compile 37",
+        "agents" to "array; codex,claude by default; none alone", "sdk" to "object {min,target,compile}; defaults 26/37/37; min $minSdkFloor+; Android compile $compileSdkText",
         "ios_deployment_target" to "string; default 15.0; NavigationStack needs 16.0+",
         "firebase" to "optional object; services array, project_id, android_config/ios_config paths or embedded android/ios configs"),
     "firebase" to firebaseCatalog(),

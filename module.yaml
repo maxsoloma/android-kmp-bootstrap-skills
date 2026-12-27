@@ -2,11 +2,11 @@ product: jvm/app
 layout: maven-like
 
 dependencies:
-  - org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0
+  - org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0
 
 settings:
   kotlin:
-    version: 2.4.21
+    version: 2.5.0
   jvm:
     mainClass: bootstrap.MainKt
     release: 17
