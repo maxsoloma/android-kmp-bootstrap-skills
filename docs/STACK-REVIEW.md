@@ -92,8 +92,13 @@ the dependency name, sender consistency and SwiftUI delegate findings were fixed
   Android KMP passed.
 - Minimum SDK: a real Android build fails manifest merging with 23 and passes with 24.
 - 3.6.0 `verify` over a 3.5.0 project pinned to 0.13.0: desktop and Android passed.
-- The 48-stack matrix runs in CI through `workflow_dispatch`; its result is recorded
-  in the release pull request.
+- 48-stack matrix: 48 of 48 passed (16 each for Android, shared Compose and SwiftUI)
+  in CI run 52114435709 on commit 535d2d4. The same run passed the platform-only
+  projects and Firebase recipes. Later commits in this release change only this file.
+- The four-target recipe (Android, iOS, desktop, web) was built locally through the
+  shared Firebase recipe and in CI through the shared matrix group.
+- Not separately validated: the Codex plugin manifest. Only its version alignment is
+  tested; no strict Codex validator was run.
 
 Results recorded for 3.1.0 and earlier apply to their own pins and are not
 evidence for this update. No cloud project/app is created and no live Firebase
