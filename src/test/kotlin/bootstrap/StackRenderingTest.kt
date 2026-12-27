@@ -92,11 +92,11 @@ class StackRenderingTest {
         for (kind in listOf("android", "kmp")) {
             val p = plan("kind" to kind, "navigation" to "navigation3")
             val modules = if (kind == "kmp") listOf("shared", "androidApp") else listOf("androidApp")
-            for (module in modules) assertTrue("    compileSdk:\n      apiLevel: 37\n      minorApiLevel: 1\n    targetSdk: 37\n" in p.file("$module/module.yaml"), module)
+            for (module in modules) assertTrue("    compileSdk:\n      apiLevel: 37\n      minorApiLevel: 2\n    targetSdk: 37\n" in p.file("$module/module.yaml"), module)
             val ui = p.file("${modules.first()}/module.yaml")
             assertTrue("    serialization:\n      enabled: true\n      version: ${componentPins.text("serialization")}\n" in ui)
             assertFalse("format: json" in ui)
-            assertEquals("1", p.rendered.metadata.getValue("toolchain").jsonObject.text("compile_sdk_minor"))
+            assertEquals("2", p.rendered.metadata.getValue("toolchain").jsonObject.text("compile_sdk_minor"))
             assertEquals("37", p.rendered.metadata.getValue("sdk").jsonObject.text("compile"))
         }
     }

@@ -94,7 +94,7 @@ fun parseGenerate(args: List<String>): Options {
     val min = a.integer("min-sdk", 26); val target = a.integer("target-sdk", 37)
     val compile = a.integer("compile-sdk", 37); val ios = a.get("ios-deployment-target", "15.0")
     require(min >= minSdkFloor && min <= target && target <= compile && compile <= 37) { "Require $minSdkFloor <= min-sdk <= target-sdk <= compile-sdk <= 37" }
-    require("android" !in targets || compile == 37) { "Pinned Compose libraries require compile-sdk 37 (rendered as 37.1)" }
+    require("android" !in targets || compile == 37) { "Pinned Compose libraries require compile-sdk 37 (rendered as 37.2)" }
     require(ios.matches(Regex("(?:1[5-9]|2[0-9])\\.\\d+"))) { "iOS deployment target must be >=15.0" }
     val output = a.path(); validateOutput(output)
     val ui = a.get("ui", defaultUi(kind)); val di = a.get("di", "manual")
@@ -162,7 +162,7 @@ Generation options:
   --agents codex,claude,gemini,copilot,cursor|none  Default: codex,claude
   --app-id ID                    Default: package
   --min-sdk 26 --target-sdk 37 --compile-sdk 37
-                                 Min 24+; Android compile 37 (rendered as 37.1)
+                                 Min 24+; Android compile 37 (rendered as 37.2)
   --ios-deployment-target 15.0
   --ui android-compose|shared-compose|swiftui  Default: determined by kind
   --di manual|koin              default manual

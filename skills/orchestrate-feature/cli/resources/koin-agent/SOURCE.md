@@ -1,14 +1,15 @@
 # Official Koin agent skills
 
 - Upstream: https://github.com/InsertKoinIO/koin-skills
-- Commit: a9fb11f8446c0683ffdd76b49b504d14134fa9d2
-- Plugin version: 2.0.0
-- Retrieved: 2026-10-29
+- Commit: 3bc405a5f69def4a77c0b781c6f4efa967808f1f
+- Plugin version: 2.0.3 (tag v2.0.3)
+- Retrieved: 2026-12-27
 - License: Apache-2.0, see LICENSE
 - Documentation: https://insert-koin.io/docs/tooling/ai-agents/
 
-The complete upstream skills/ tree is copied without modifications. Local
-generation copies it into the selected agents' project skill directories.
+The complete upstream plugin/skills/ tree is copied without modifications into
+skills/. Local generation copies it into the selected agents' project skill
+directories.
 No upstream scripts are run. Kotzilla configuration uses the upstream plugin's
 HTTP endpoint, https://mcp.kotzilla.io/mcp; OAuth remains a user login step.
 

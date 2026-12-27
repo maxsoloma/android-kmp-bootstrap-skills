@@ -107,7 +107,7 @@ class BootstrapTest {
             sdk.resolve("platforms/android-$platform").createDirectories().resolve("android.jar").writeText("")
             return inspect(listOf("android"), level, mapOf("ANDROID_HOME" to sdk.toString())).getValue("checks").jsonArray.map { it.jsonObject }.first { it.text("check") == "android-sdk" }.text("status")
         }
-        assertEquals("PASS", status(37, "37.1"))
+        assertEquals("PASS", status(37, "37.2"))
         for (platform in listOf("37", "37.0")) assertEquals("SKIPPED", status(37, platform), platform)
         for (platform in listOf("36", "36.0")) assertEquals("PASS", status(36, platform), platform)
     }

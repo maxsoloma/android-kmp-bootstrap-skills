@@ -5,7 +5,7 @@
   "activity_compose": "1.13.1",
   "junit": "4.13.2",
   "compile_sdk": 37,
-  "compile_sdk_minor": 1,
+  "compile_sdk_minor": 2,
   "target_sdk": 37,
   "min_sdk": 26,
   "min_sdk_floor": 24,
