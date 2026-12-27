@@ -27,7 +27,7 @@ fun execute(command: List<String>, timeout: Long, log: Path, directory: Path? = 
         } else ProcessResult(process.exitValue())
     } catch (e: Exception) { ProcessResult(-1, e.message ?: e.javaClass.simpleName) }
 }
-/** Toolchain 0.13 locks its default simulator only within one JVM, then shuts it down. */
+/** Serialize simulator use: Toolchain locked its default simulator only within one JVM, then shut it down (observed on 0.13). */
 fun withIosSimulatorLock(timeout: Long, action: (Long) -> ProcessResult): ProcessResult {
     val name = sha256(System.getProperty("user.name").toByteArray()).take(16)
     val path = Path.of(System.getProperty("java.io.tmpdir"), "bootstrap-ios-simulator-$name.lock")
@@ -71,8 +71,10 @@ fun inspect(targets: List<String>, sdkLevel: Int, env: Map<String, String> = Sys
         val home = System.getProperty("user.home")
         val candidates = listOfNotNull(env["ANDROID_HOME"], env["ANDROID_SDK_ROOT"], "$home/Library/Android/sdk", "$home/Android/Sdk", env["LOCALAPPDATA"]?.let { "$it/Android/Sdk" })
         val sdk = candidates.map { Path.of(it) }.firstOrNull { it.resolve("platforms").isDirectory() }
-        val installed = sdk != null && listOf("$sdkLevel", "$sdkLevel.0").any { sdk.resolve("platforms/android-$it/android.jar").isRegularFile() }
-        add("android-sdk", if (installed) "PASS" else "SKIPPED", "Platform API $sdkLevel; SDK: ${sdk ?: "not found"}. Kotlin Toolchain can provision the SDK during builds; this read-only check does not download tools or accept licenses.")
+        // The pinned compile level is rendered with its minor version, so only that exact platform satisfies it.
+        val levels = if (sdkLevel == toolchain.text("compile_sdk").toInt()) listOf("$sdkLevel.${toolchain.text("compile_sdk_minor")}") else listOf("$sdkLevel", "$sdkLevel.0")
+        val installed = sdk != null && levels.any { sdk.resolve("platforms/android-$it/android.jar").isRegularFile() }
+        add("android-sdk", if (installed) "PASS" else "SKIPPED", "Platform API ${levels.first()}; SDK: ${sdk ?: "not found"}. Kotlin Toolchain can provision the SDK during builds; this read-only check does not download tools or accept licenses.")
         val android = probe(listOf("android", "--help"))
         val modern = android.code == 0 && listOf("skills", "studio").all { it in android.detail.lowercase() }
         add("android-cli", if (modern) "PASS" else "SKIPPED", if (modern) "Modern agent CLI detected" else "Optional; unavailable or unrecognized. Use Kotlin Toolchain/adb or developer.android.com/tools/agents/android-cli")

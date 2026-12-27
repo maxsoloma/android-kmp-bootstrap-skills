@@ -78,10 +78,10 @@ fun configureToolchain(o: Options, files: MutableMap<String, ByteArray>) {
                 append("\ndependencies$qualifier:\n" + dependencies.joinToString("\n", postfix = "\n") { "  - $it" })
             }
             append("\nsettings:\n  kotlin:\n    version: ${toolchain.text("kotlin")}\n")
-            if (nav) append("    serialization:\n      format: json\n      version: ${componentPins.text("serialization")}\n")
+            if (nav) append("    serialization:\n      enabled: true\n      version: ${componentPins.text("serialization")}\n")
             if (module == "androidApp" || module == "desktopApp" || module == "shared" && ("android" in o.targets || "desktop" in o.targets || native)) append("  junit: junit-4\n")
             if (compose) append("  compose:\n    enabled: true\n    version: ${toolchain.text("compose_multiplatform")}\n")
-            if (module == "androidApp" || module == "shared" && "android" in o.targets) append("  android:\n    namespace: ${o.pkg}${if (module == "shared") ".shared" else ""}\n${if (module == "androidApp") "    applicationId: ${o.appId}\n" else ""}    compileSdk: ${o.compile}\n    targetSdk: ${o.target}\n    minSdk: ${o.min}\n")
+            if (module == "androidApp" || module == "shared" && "android" in o.targets) append("  android:\n    namespace: ${o.pkg}${if (module == "shared") ".shared" else ""}\n${if (module == "androidApp") "    applicationId: ${o.appId}\n" else ""}    compileSdk:\n      apiLevel: ${o.compile}\n      minorApiLevel: ${toolchain.text("compile_sdk_minor")}\n    targetSdk: ${o.target}\n    minSdk: ${o.min}\n")
             if (module == "desktopApp" || module == "shared" && ("desktop" in o.targets || native)) append("  jvm:\n    release: 17\n    jdk:\n      version: 21\n")
         }
         put("$module/module.yaml", yaml)

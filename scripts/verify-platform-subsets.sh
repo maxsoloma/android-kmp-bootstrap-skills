@@ -17,7 +17,7 @@ for id in desktop web ios-compose ios-swiftui android-kmp; do
     android-kmp) targets='"android"';;
   esac
   cat > "$output/$id.json" <<JSON
-{"name":"Subset","package":"dev.example.subset","kind":"$kind","targets":[$targets],"ui":"$ui","di":"$di","navigation":"$navigation","network":"ktor","storage":"settings","ios_deployment_target":"$ios","sdk":{"min":23,"target":35,"compile":37}}
+{"name":"Subset","package":"dev.example.subset","kind":"$kind","targets":[$targets],"ui":"$ui","di":"$di","navigation":"$navigation","network":"ktor","storage":"settings","ios_deployment_target":"$ios","sdk":{"min":24,"target":35,"compile":37}}
 JSON
   echo "Starting $id"
   if "$cli" generate --config "$output/$id.json" --output "$output/$id" > "$output/$id-generate.log" 2>&1 &&

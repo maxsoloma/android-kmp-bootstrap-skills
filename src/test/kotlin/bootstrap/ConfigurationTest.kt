@@ -46,14 +46,22 @@ class ConfigurationTest {
             spec("modules" to listOf("billing")), spec("targets" to emptyList<String>()),
             spec("profile" to "hardened", "modules" to listOf("../bad")),
             spec("sdk" to mapOf("compile" to 36, "target" to 36)),
-            spec("profile" to "hardened", "sdk" to mapOf("min" to 23)),
+            spec("profile" to "hardened", "sdk" to mapOf("min" to 24)),
         )
         bad.forEach { assertFalse(resolveSpec(it, output).valid, it.toString()) }
-        val good = resolveSpec(spec("kind" to "android", "sdk" to mapOf("min" to 23, "target" to 35)), output)
+        val good = resolveSpec(spec("kind" to "android", "sdk" to mapOf("min" to 24, "target" to 35)), output)
         assertTrue(good.valid, good.issues.toString())
     }
+    @Test fun minimumSdkBelow24IsRejectedByBothEntryPoints() {
+        val rejected = resolveSpec(spec("sdk" to mapOf("min" to 23)), output)
+        assertEquals("Require 24 <= min <= target <= compile <= 37", rejected.issues.single().message)
+        assertTrue(resolveSpec(spec("sdk" to mapOf("min" to 24)), output).valid)
+        val flags = listOf(output.toString(), "--name", "Aurora", "--package", "com.example.aurora", "--min-sdk")
+        assertEquals("Require 24 <= min-sdk <= target-sdk <= compile-sdk <= 37", assertFails { parseGenerate(flags + "23") }.message)
+        assertEquals(24, parseGenerate(flags + "24").min)
+    }
     @Test fun normalizedChoicesRoundTripAndPreserveAllOptions() {
-        val result = resolveSpec(spec("kind" to "android", "app_id" to "org.example.release", "agents" to listOf("gemini", "cursor"), "sdk" to mapOf("min" to 23, "target" to 35)), output)
+        val result = resolveSpec(spec("kind" to "android", "app_id" to "org.example.release", "agents" to listOf("gemini", "cursor"), "sdk" to mapOf("min" to 24, "target" to 35)), output)
         assertTrue(result.valid)
         assertEquals(result.spec, resolveSpec(result.spec!!, output).spec)
         assertEquals("org.example.release", result.options!!.appId)
