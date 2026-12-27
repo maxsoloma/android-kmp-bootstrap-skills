@@ -116,8 +116,9 @@ keep the previous copy for any unfinished run that requires its CLI version.
   them with 3.5.0, or create a new recipe without the old lock.
 - Specs with `sdk.min` 23 are rejected; raise the minimum to 24 or higher.
 - Upgrade every installed copy: a 3.5.0 launcher can crash when Toolchain 0.15.0
-  runs beside it. Existing generated apps keep their pinned Toolchain 0.13.0 and are
-  not migrated; see
+  runs beside it. If you keep a 3.5.0 copy to finish runs or replay locks, never run
+  it while a 3.6.0 or other Toolchain 0.15.0 command is running. Existing generated
+  apps keep their pinned Toolchain 0.13.0 and are not migrated; see
   [verification](../skills/bootstrap-project/references/verification.md).
 
 ## Feature implementation in an existing app

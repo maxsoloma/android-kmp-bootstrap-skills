@@ -24,7 +24,7 @@ Compose Multiplatform 1.13.0 requires Android minimum SDK 24 and compile SDK 37.
 A spike with Koin, Navigation 3, Ktor and Settings on four targets (iOS deployment
 target 15.0) and compile SDK 37.1 built and tested with exit 0 for Android, JVM,
 Wasm JS and the iOS simulator. The same project with compile SDK 37 failed the
-Android AAR metadata check. Toolchain 0.15.0's own default compile SDK is 37.2;
+Android AAR metadata check. Toolchain 0.15.0's own default compile SDK is 37.2 (KTC-6197);
 the recipes pin the same 37.2, which also built and passed the Android tests. Toolchain 0.15.0 warns that
 `settings.kotlin.serialization.format` is deprecated. The bundled upstream
 wrappers are byte-identical to the published 0.15.0 artifacts.
@@ -84,13 +84,16 @@ the dependency name, sender consistency and SwiftUI delegate findings were fixed
 
 3.6.0 results:
 
-- `./kotlin do bundle` and `./kotlin test`: PENDING_VERIFICATION
-- Plugin manifest validation (both): PENDING_VERIFICATION
-- Generated four-target recipes, Firebase recipes and platform-only subsets:
-  PENDING_VERIFICATION
+- `./kotlin do bundle` and `./kotlin test`: 96 tests passed, no skips.
+- `claude plugin validate --strict`: passed.
+- `scripts/verify-firebase.sh`: Android, shared Compose and SwiftUI recipes passed;
+  the shared recipe also passed with iOS deployment target 15.0.
+- `scripts/verify-platform-subsets.sh`: desktop, web, iOS Compose, iOS SwiftUI and
+  Android KMP passed.
 - Minimum SDK: a real Android build fails manifest merging with 23 and passes with 24.
 - 3.6.0 `verify` over a 3.5.0 project pinned to 0.13.0: desktop and Android passed.
-- 48-stack CI matrix: PENDING_VERIFICATION
+- The 48-stack matrix runs in CI through `workflow_dispatch`; its result is recorded
+  in the release pull request.
 
 Results recorded for 3.1.0 and earlier apply to their own pins and are not
 evidence for this update. No cloud project/app is created and no live Firebase

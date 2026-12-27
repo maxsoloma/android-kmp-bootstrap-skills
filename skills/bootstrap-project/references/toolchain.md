@@ -34,7 +34,7 @@ Chromium/Playwright execution.
 Do not infer unsupported functionality from stale documentation or successful
 file generation. Keep actual matrix results and environmental failures visible.
 
-Reviewed 2026-10-28: Kotlin 2.4.21, Compose 1.12.2 and Toolchain 0.13.0 remain
+Reviewed 2026-10-28: Kotlin 2.4.21, Compose 1.12.2 and Toolchain 0.13.0 were
 the current stable release pins. Published Maven Central metadata confirms
 Navigation 3 1.2.0 and serialization 1.12.0; both pins are updated. The Compose
 1.12 documentation table still lists a Navigation 3 release candidate, so published

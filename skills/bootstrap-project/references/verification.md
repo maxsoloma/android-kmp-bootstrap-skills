@@ -23,7 +23,9 @@ flag, so a running process can lose JDK files. In an isolated test the 3.5.0
 launcher (0.13.0) crashed in 3 of 3 runs when the 3.6.0 launcher started beside it;
 two 0.15.0 launchers ran side by side without failures. Upgrade every installed
 copy of these skills. `verify` from 3.6.0 over 3.5.0 projects passed for desktop and
-Android: the CLI uses JDK 25 and generated JVM modules use JDK 21.
+Android, because the CLI uses JDK 25 and those projects JDK 21. Building a 3.5.0 app
+(0.13.0) beside a 3.6.0 app (0.15.0) was not tested; both use JDK 21, so expect the
+same conflict and build them one after another.
 
 A successful build is not a UI test. Browser unit tests exercise mock transport
 and actual origin-local localStorage, native storage tests reopen NSUserDefaults,

@@ -27,7 +27,7 @@ fun execute(command: List<String>, timeout: Long, log: Path, directory: Path? = 
         } else ProcessResult(process.exitValue())
     } catch (e: Exception) { ProcessResult(-1, e.message ?: e.javaClass.simpleName) }
 }
-/** Serialize simulator use: Toolchain locked its default simulator only within one JVM, then shut it down (observed on 0.13). */
+/** Serialize simulator use: Toolchain 0.15 locks its default simulator only within one JVM, then shuts it down. */
 fun withIosSimulatorLock(timeout: Long, action: (Long) -> ProcessResult): ProcessResult {
     val name = sha256(System.getProperty("user.name").toByteArray()).take(16)
     val path = Path.of(System.getProperty("java.io.tmpdir"), "bootstrap-ios-simulator-$name.lock")

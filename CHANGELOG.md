@@ -10,14 +10,15 @@
   Remote Config 24.0.2) and Firebase Apple 13.3.0.
 - Generated Android modules compile against SDK 37.2. Configs, flags and
   `bootstrap.json` `sdk` keep the integer 37; the minor is pinned in the toolchain
-  metadata, and `doctor` requires the `android-37.2` platform for it.
+  metadata, and `doctor` looks for the `android-37.2` platform.
 - Replace the deprecated `settings.kotlin.serialization.format` in generated
   modules.
 - Update the vendored Koin agent skills to 2.0.3.
 - Move the CI artifact upload to `actions/upload-artifact` v7.
-- Fix CLI crashes on machines that also run Toolchain 0.15.0 projects: 0.13.0 and
-  0.15.0 re-extract each other's shared JDK, so the 3.5.0 launcher could lose its
-  runtime mid-run. Do not run a 3.5.0 or older launcher next to 0.15.0 work.
+- Avoid CLI crashes beside Toolchain 0.15.0 projects: 0.13.0 and 0.15.0 re-extract
+  each other's shared JDK, so the 3.5.0 launcher could lose its runtime mid-run.
+  This holds when everything running uses 0.15.0; mixing versions remains an
+  upstream limitation, see [upgrade notes](docs/INSTALL.md#upgrading-to-360).
 - Locks from 3.5.0 no longer match, and in-flight feature runs must finish on the
   version that started them. See
   [upgrade notes](docs/INSTALL.md#upgrading-to-360).

@@ -111,6 +111,7 @@ class BootstrapTest {
         for (platform in listOf("37", "37.0")) assertEquals("SKIPPED", status(37, platform), platform)
         for (platform in listOf("36", "36.0")) assertEquals("PASS", status(36, platform), platform)
     }
+    /** Forward guard: verify must keep working if it ever starts reading keys that 3.5.0 projects lack. */
     @Test fun verifyAcceptsMetadataWrittenByTheThreeFiveRelease() {
         publish(output, renderModern(options("--targets", "desktop")).files)
         val meta = readObject(output.resolve("bootstrap.json"))
