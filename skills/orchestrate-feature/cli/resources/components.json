@@ -1,15 +1,15 @@
 {
-  "reviewed": "2026-10-28",
-  "firebase_bom_reference": "35.1.0",
+  "reviewed": "2026-12-27",
+  "firebase_bom_reference": "35.3.0",
   "firebase_analytics": "24.0.0",
-  "firebase_messaging": "26.0.1",
-  "firebase_remote-config": "24.0.1",
-  "firebase_apple": "13.1.1",
+  "firebase_messaging": "26.0.3",
+  "firebase_remote-config": "24.0.2",
+  "firebase_apple": "13.3.0",
   "koin": "4.2.2",
   "navigation3": "1.2.0",
-  "serialization": "1.12.0",
-  "ktor": "3.6.0",
+  "serialization": "1.13.0",
+  "ktor": "3.6.3",
   "settings": "1.3.0",
   "coroutines": "1.11.0",
-  "lifecycle": "2.11.0"
+  "lifecycle": "2.11.1"
 }
