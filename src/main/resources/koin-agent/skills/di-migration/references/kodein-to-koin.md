@@ -101,7 +101,7 @@ map from, and the DSL shape is what Kodein users are coming from.
 
 ```kotlin
 val appModule = module {
-    single<RepositoryImpl>().bind<Repository>()  // Compiler Plugin DSL, ctor auto-resolved
+    single<RepositoryImpl>() bind Repository::class  // Compiler Plugin DSL, ctor auto-resolved
     single<HttpClient>()                         // Compiler Plugin DSL, no ctor params
     // viewModel<MyViewModel>()
     // factory<Connection>()
@@ -113,7 +113,7 @@ startKoin {
 ```
 
 Kodein migrations produce **Compiler Plugin DSL** — never `@Singleton` / `@Factory` /
-`@Module` annotations. Definition forms (reified `single<T>()`, `.bind<I>()`,
+`@Module` annotations. Definition forms (reified `single<T>()`, `bind I::class`,
 function builders for third-party types, lambdas only for custom expressions):
 `references/rules.md` §1 and `references/koin-compiler-plugin-dsl.md`.
 
@@ -125,7 +125,7 @@ function builders for third-party types, lambdas only for custom expressions):
 |----------------------------------------------|--------------------------|
 | `bind<T>() with singleton { T(instance()) }` | `single<T>()`            |
 | `bind<T>() with provider { T() }`            | `factory<T>()`           |
-| `bind<I>() with singleton { Impl() }`        | `single<Impl>().bind<I>()` (or `.withOptions { bind<I>() }`) |
+| `bind<I>() with singleton { Impl() }`        | `single<Impl>() bind I::class` |
 | `bind<VM>() with provider { VM() }` (ViewModel) | `viewModel<VM>()`     |
 | `bind<W>() with provider { W(...) }` (Worker) | `worker<W>()` — requires `io.insert-koin:koin-androidx-workmanager` |
 
@@ -188,7 +188,7 @@ For multiple runtime args, list each `@InjectedParam` parameter — order matche
 | `val r: Repo = di.direct.instance()`    | `val r: Repo = get()`           |
 | `val r: Repo by instance(tag = "x")`    | `val r: Repo by inject(named("x"))` |
 | `val r: () -> Repo by provider()` (new instance per call when bound to `provider`) | `factory<Repo>()` + a `Scope` constructor parameter, `scope.get<Repo>()` on each call — a service locator, user's OK first (`references/rules.md` §8; "Lazy and Provider" in `references/dagger-to-koin.md`). `Lazy<Repo>` only matches Kodein `provider()` over a `singleton` binding — semantics differ for `provider` bindings. |
-| `val r: Repo? by instanceOrNull()`      | `val r: Repo? by injectOrNull()` (or auto `Repo?` constructor param) |
+| `val r: Repo? by instanceOrNull()`      | Default: nullable constructor parameter, `class X(private val repo: Repo?)` — the Compiler Plugin DSL resolves `T?` as optional (`references/koin-compiler-plugin-dsl.md`); Classic DSL: `getOrNull()` in the lambda. A `T?` is not checked at compile time: while Kodein still owns `Repo`, bridge it first (`references/bridging.md`), otherwise it resolves to `null`. Declare that bridge only in the configurations where Kodein binds `Repo`: it calls `instance()`, which throws where the binding is missing. Android / framework entry point: `val r: Repo? by lazy { getKoin().getOrNull<Repo>() }`; in a component with its own scope (`activityScope()`, `fragmentScope()`): `val r: Repo? by lazy { scope.getOrNull<Repo>() }`. Not `by injectOrNull()`: it's a `Koin` / `Scope` member, not a `ComponentCallbacks` / `KoinComponent` extension |
 
 Constructor injection everywhere else — `references/principles.md` rule 1–2.
 
@@ -303,7 +303,7 @@ val testDI = DI {
 @get:Rule
 val koinTestRule = KoinTestRule.create {
     modules(appModule, module {
-        single<FakeRepository>().bind<Repository>()  // overrides previous binding
+        single<FakeRepository>() bind Repository::class  // overrides previous binding
     })
 }
 ```

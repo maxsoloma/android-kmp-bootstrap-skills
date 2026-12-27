@@ -92,7 +92,7 @@ Ktor uses the bundled demo HTTPS endpoint when `network_url` is omitted. Set
 | `storage` | `none`, `settings` | `none` |
 | `network_url` | Ktor-only absolute HTTPS URL with host, valid port, no credentials or fragment | `https://httpbin.org/uuid` with Ktor |
 | `agents` | Nonempty array of `codex`, `claude`, `gemini`, `copilot`, `cursor`, or `none` alone | `codex,claude` |
-| `sdk` | Object with integer `min`, `target`, `compile`; `23 <= min <= target <= compile <= 37`; Android requires compile 37 | `26/37/37` |
+| `sdk` | Object with integer `min`, `target`, `compile`; `24 <= min <= target <= compile <= 37`; Android requires compile 37 (rendered as 37.2) | `26/37/37` |
 | `ios_deployment_target` | Version string, at least `15.0`; NavigationStack requires `16.0`+ | `15.0` |
 | `firebase` | Optional object: `services` array (`analytics`, `messaging`, `remote-config`); `project_id`; `android_config`/`ios_config` paths or embedded `android`/`ios` configs | Omitted |
 

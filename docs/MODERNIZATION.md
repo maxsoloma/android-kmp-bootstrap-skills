@@ -5,9 +5,9 @@ and generated apps. The wizard and agent adapters share strict configuration,
 compatibility validation, offline rendering, no-overwrite publication and locked
 replay. Build/test evidence is separate from generation.
 
-The local Kotlin build plugin prepares indexed resources and bundles the CLI with
-its runtime dependencies. Only `bootstrap-project` is shipped; Claude and Codex
-manifests use the same version. No Python runtime is required.
+The local Kotlin build plugin prepares indexed resources and syncs the CLI
+sources into both shipped skills, `bootstrap-project` and `orchestrate-feature`;
+Claude and Codex manifests use the same version. No Python runtime is required.
 
 Kotlin Toolchain wrappers are pinned to the published release, including upstream
 checksums. Root and generated builds pin Kotlin and library versions explicitly.

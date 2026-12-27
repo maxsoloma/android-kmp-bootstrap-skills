@@ -1,25 +1,53 @@
-# Stack review — 2026-10-28
+# Stack review — 2026-12-27
 
-The 3.1.0 update preserves Kotlin Toolchain as the sole backend. Published stable
-artifacts, official documentation and generated applications were checked.
+The 3.6.0 update preserves Kotlin Toolchain as the sole backend and moves every pin
+to the latest stable release.
 
 | Component | Pin / decision |
 |---|---|
-| Kotlin Toolchain | 0.13.0, existing release wrappers and checksum unchanged |
-| Kotlin / Compose Multiplatform | 2.4.21 / 1.12.2 |
-| Material 3 / Activity Compose | 1.9.0 / 1.13.0 |
-| Navigation 3 | Updated 1.1.2 → 1.2.0; recommended in Compose menus |
-| Serialization | Updated 1.11.0 → 1.12.0, including the generator |
-| Koin / Ktor | 4.2.2 / 3.6.0 |
-| Coroutines / Settings | 1.11.0 / 1.3.0 |
-| Android SDK min / target / compile | 26 / 37 / 37 |
-| Firebase Android | Analytics 24.0.0, Messaging 26.0.1, Config 24.0.1; BoM 35.1.0 alignment |
-| Firebase Apple | 13.1.1, exact SPM products |
+| Kotlin Toolchain | Updated 0.13.0 → 0.15.0, published release wrappers |
+| Kotlin / Compose Multiplatform | 2.5.0 / 1.13.0 |
+| Material 3 / Activity Compose | 1.13.0 / 1.13.1 |
+| Navigation 3 | 1.2.0, already latest stable |
+| Serialization | 1.13.0, including the generator |
+| Koin / Ktor | 4.2.2 / 3.6.3 |
+| Coroutines / Settings | 1.11.0 / 1.3.0, already latest stable |
+| Lifecycle | 2.11.1 |
+| JUnit | 4.13.2, already latest stable |
+| Android SDK min / target / compile | 26 / 37 / 37 (rendered as 37.2); accepted minimum 24 |
+| Firebase Android | Analytics 24.0.0, Messaging 26.0.3, Config 24.0.2; BoM 35.3.0 alignment |
+| Firebase Apple | 13.3.0, exact SPM products |
+| Koin agent skills | Updated 2.0.0 → 2.0.3 |
+| GitHub Actions | checkout v7 and setup-java v6 already current; upload-artifact v7 |
 
-The Navigation 3 stable artifact is newer than the release candidate still listed
-in the Compose 1.12 documentation table. Its published POM supports the pinned
-Compose/Kotlin baseline. Maven Central confirms the other stable component pins;
-Google Maven confirms Activity Compose.
+Compose Multiplatform 1.13.0 requires Android minimum SDK 24 and compile SDK 37.1.
+A spike with Koin, Navigation 3, Ktor and Settings on four targets (iOS deployment
+target 15.0) and compile SDK 37.1 built and tested with exit 0 for Android, JVM,
+Wasm JS and the iOS simulator. The same project with compile SDK 37 failed the
+Android AAR metadata check. Toolchain 0.15.0's own default compile SDK is 37.2;
+the recipes pin the same 37.2, which also built and passed the Android tests. Toolchain 0.15.0 warns that
+`settings.kotlin.serialization.format` is deprecated. The bundled upstream
+wrappers are byte-identical to the published 0.15.0 artifacts.
+
+## Failures observed on macOS
+
+- Baseline `./kotlin test`: 91 of 92 tests passed;
+  `installedOrchestratorRunsOutsideRepository` failed with `NoSuchFileException`
+  for the JDK's `lib/ct.sym`.
+- Cause: Toolchain 0.13.0 writes `extract.cache` flag format 4 and 0.15.0 writes 5.
+  Each deletes and re-extracts the shared JDK when it sees the other's flag. An
+  isolated shared-cache experiment reproduced the re-extraction in both
+  directions. At the failure, another session's 0.15.0 process had started one
+  second before the JDK directory was recreated. Run side by side in an isolated home, the
+  3.5.0 launcher crashed in 3 of 3 rounds (one `SIGABRT`) while the 0.15.0 launcher
+  succeeded; two 0.15.0 launchers succeeded in all 6 runs. Mixing versions that use
+  the same JDK remains an upstream limitation.
+- The macOS CI job for tag `v3.5.0` failed with 78 HTTP 429 responses from Maven
+  Central while the same commit passed on `main`, so it was transient. Toolchain
+  0.14.0 optimizes checksum downloading (KTC-6082); that is a possible mitigation,
+  not a proven fix.
+- Local crash reports from Homebrew Git (after fork) and simulator daemon SIGTERM
+  timeouts do not originate in this repository and are not addressed.
 
 The current AGP 9 migration separates Android app entry points from KMP shared
 libraries and uses `com.android.kotlin.multiplatform.library` in Gradle projects.
@@ -48,58 +76,36 @@ not implemented. Auth/Firestore/Storage and desktop/Wasm Firebase are not recipe
 
 The portable skill and generated AGENTS.md describe fresh-context workers,
 bounded briefs, file ownership, concise evidence and serial device ownership.
-Two independent fresh-context reviews checked wizard behavior and Firebase code;
+In the 3.1.0 review, two independent fresh-context reviews checked wizard behavior
+and Firebase code;
 the dependency name, sender consistency and SwiftUI delegate findings were fixed.
 
 ## Verification
 
-- `./kotlin do bundle` and `./kotlin test`: 62 tests passed, no skips. Includes
-  strict Firebase inputs, per-service/target selection, source placement, native
-  delegate setup, public-config replay, lock mismatches and terminal edits.
-- Skill Creator validator passed; the shell verification script parses and
-  `git diff --check` is clean. Python/PyYAML is maintenance-only, never a skill
-  runtime requirement.
-- `scripts/verify-firebase.sh` checks fresh Android, universal shared Compose and
-  native SwiftUI recipes with Koin, Ktor, Settings and all three Firebase services.
-  It is included in the manually dispatched CI matrix.
+3.6.0 results:
 
-| Fresh recipe | Actual checks | Result |
-|---|---|---|
-| Native Android | Android build + 8 tests | PASS |
-| Shared Compose, Android/iOS/JVM/Wasm | All four builds, Xcode host, all four platform test runners | PASS |
-| SwiftUI + Android Compose | Shared JVM build/tests, Android build/tests, iOS/Xcode build/tests | PASS |
+- `./kotlin do bundle` and `./kotlin test`: PENDING_VERIFICATION
+- Plugin manifest validation (both): PENDING_VERIFICATION
+- Generated four-target recipes, Firebase recipes and platform-only subsets:
+  PENDING_VERIFICATION
+- Minimum SDK: a real Android build fails manifest merging with 23 and passes with 24.
+- 3.6.0 `verify` over a 3.5.0 project pinned to 0.13.0: desktop and Android passed.
+- 48-stack CI matrix: PENDING_VERIFICATION
 
-All 16 final build/test checks passed. The final matrix has no failed or skipped
-checks. SDK-only preparation was used for the live-cloud-independent matrix.
-
-Local platform checks use Xcode 27.1 via process-local `DEVELOPER_DIR`; the
-system xcode-select setting was not changed.
-
-Local evidence is in `/private/tmp/bootstrap-31-verification` and
-`/private/tmp/bootstrap-31-current-matrix`; logs are not committed. The frozen
-standalone JAR used for the final matrix has SHA-256
-`ee3aeca78af2d309c472e3701038aaa2f45d145c58b7535a61904fd8e73540a3`.
-
-The current configured Android fixture also builds successfully. Earlier real
-builds verified Android config resource packaging and Apple plist
-packaging using explicit fictional IDs, without launching a connected app. An
-earlier overlapping iOS run passed its tests but failed during simulator shutdown;
-the final run uses the verifier's simulator lock and sequential checks.
-The Wasm build retains an upstream Ktor 3.6.0 KLIB-loader warning; compilation
-and browser tests pass. No SDK, browser or Xcode check is silently counted as passed.
-
-No cloud project/app was created, no credentials were used, and no live Firebase
+Results recorded for 3.1.0 and earlier apply to their own pins and are not
+evidence for this update. No cloud project/app is created and no live Firebase
 receipt, signed device push, production release or marketplace publication is
-claimed. The full historical 48-stack matrix was not rerun for this change.
+claimed.
 
 ## Sources
 
 - [Kotlin releases](https://kotlinlang.org/docs/releases.html)
-- [Toolchain 0.13.0](https://github.com/JetBrains/kotlin-toolchain/releases/tag/v0.13.0)
-- [Compose 1.12](https://kotlinlang.org/docs/multiplatform/whats-new-compose-112.html)
+- [Toolchain 0.15.0](https://github.com/JetBrains/kotlin-toolchain/releases/tag/v0.15.0)
+- [Compose 1.13](https://kotlinlang.org/docs/multiplatform/whats-new-compose-113.html)
 - [Navigation 3 setup](https://kotlinlang.org/docs/multiplatform/compose-navigation-3.html)
 - [Navigation 3 published versions](https://repo1.maven.org/maven2/org/jetbrains/androidx/navigation3/navigation3-ui/maven-metadata.xml)
 - [Serialization published versions](https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json/maven-metadata.xml)
+- [Koin agent skills 2.0.3](https://github.com/InsertKoinIO/koin-skills/tree/v2.0.3)
 - [KMP AGP 9 migration](https://kotlinlang.org/docs/multiplatform/multiplatform-project-agp-9-migration.html)
 - [Firebase Android releases](https://firebase.google.com/support/release-notes/android)
 - [Firebase Apple releases](https://firebase.google.com/support/release-notes/ios)

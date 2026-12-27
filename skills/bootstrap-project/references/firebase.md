@@ -86,8 +86,8 @@ admin credentials; keep environment-specific configs under appropriate access.
 
 - Run generated platform build/tests, including Xcode host compilation. Android
   uses pinned native main artifacts (no retired `-ktx` modules), aligned to BoM
-  35.1.0. It generates official resource names instead of a Gradle Google Services
-  plugin. iOS links exact Firebase 13.1.1 SPM products; Xcode 26.2+ is required.
+  35.3.0. It generates official resource names instead of a Gradle Google Services
+  plugin. iOS links exact Firebase 13.3.0 SPM products; Xcode 26.2+ is required.
 - Inspect `FIREBASE.md`, FirebaseServices, Android messaging service, permission
   UI, Apple delegate/APNs mapping and entitlements. Connect FID registration
   callbacks plus latestInstallationId to the app's authenticated backend. The
