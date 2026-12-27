@@ -19,9 +19,9 @@ No executable archive is committed.
 A launcher runs `kotlin build` (output on stderr) and then `kotlin run` for its
 `cli/` project, with build output in a per-user cache. In a skill copy, resources
 live in `cli/resources/` and are copied by the plugin's `prepareSkillResources`
-task, because the Toolchain copies resource directory permissions and would fail
-in read-only installations. The build plugin preserves embedded binary bytes.
-Wrappers are release 0.13.0 with upstream distribution checksums. First builds
+task, because the Toolchain copies resource directory permissions (observed on
+0.13.0) and would fail in read-only installations. The build plugin preserves embedded binary bytes.
+Wrappers are release 0.15.0 with upstream distribution checksums. First builds
 download Toolchain, compiler and Maven dependencies.
 
 `./kotlin test` copies both skills read-only to a temporary directory and runs their
@@ -30,9 +30,18 @@ generation equivalence with the in-repository build, doctor/verify, feature
 journals and Java reuse (with fake `java` executables).
 
 The repository and generated projects have no Gradle build files or wrapper.
-Toolchain 0.13.0 itself delegates Android work to an internally provisioned Gradle
+Toolchain 0.15.0 itself delegates Android work to an internally provisioned Gradle
 backend. That is an upstream implementation detail, not a second project backend
 or an additional installation required from the user.
+
+Do not run Toolchain 0.13.0 and 0.15.0 commands that use the same JDK concurrently
+on one user cache. They write the shared `extract.cache` flags in different formats
+(4 and 5), and each deletes and re-extracts the shared JDK when it sees the other's
+flag, so a running process can lose JDK files. In an isolated test the 3.5.0
+launcher (0.13.0) crashed in 3 of 3 runs when the 3.6.0 launcher started beside it;
+two 0.15.0 launchers ran side by side without failures. Upgrade every installed
+copy of these skills. `verify` from 3.6.0 over 3.5.0 projects passed for desktop and
+Android: the CLI uses JDK 25 and generated JVM modules use JDK 21.
 
 Run the real integration matrix on macOS with full Xcode, an iOS simulator runtime
 and access to Maven/tool downloads. Choose a fresh absolute output directory:
@@ -51,6 +60,6 @@ of DI, applicable navigation, network and storage. Generation unit tests also
 render every compatible platform subset. Device interaction and signing are
 outside these build/unit/browser checks.
 
-The verifier uses a host lock around iOS tests because Toolchain 0.13.0's simulator
+The verifier uses a host lock around iOS tests because Toolchain 0.15.0's simulator
 lock does not coordinate separate CLI processes. The wait has a timeout. Run
 direct Toolchain native test commands sequentially on the same simulator.
